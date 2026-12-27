@@ -24,17 +24,12 @@ public class ApkShareBridge {
             try {
                 ApplicationInfo appInfo = activity.getApplicationInfo();
                 File sourceApk = new File(appInfo.sourceDir);
-
-                File shareDir = new File(activity.getCacheDir(), "shared_apk");
-                if (!shareDir.exists() && !shareDir.mkdirs()) {
-                    Toast.makeText(activity, "Gagal membuat folder cache APK", Toast.LENGTH_SHORT).show();
-                    return;
+                File cacheDir = new File(activity.getCacheDir(), "shared_apk");
+                if (!cacheDir.exists()) {
+                    cacheDir.mkdirs();
                 }
 
-                String label = appInfo.loadLabel(activity.getPackageManager()).toString()
-                        .replaceAll("[^a-zA-Z0-9._-]", "_");
-                File destApk = new File(shareDir, label + "_v13.apk");
-
+                File destApk = new File(cacheDir, "AlQuran-Hafalan-V13.apk");
                 try (FileInputStream in = new FileInputStream(sourceApk);
                      FileOutputStream out = new FileOutputStream(destApk)) {
                     byte[] buf = new byte[8192];
@@ -44,8 +39,11 @@ public class ApkShareBridge {
                     }
                 }
 
-                String authority = activity.getPackageName() + ".fileprovider";
-                Uri apkUri = FileProvider.getUriForFile(activity, authority, destApk);
+                Uri apkUri = FileProvider.getUriForFile(
+                    activity,
+                    activity.getPackageName() + ".fileprovider",
+                    destApk
+                );
 
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType("application/vnd.android.package-archive");
