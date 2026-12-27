@@ -1,0 +1,23 @@
+QURAN HAFALAN V13 - PATCH
+
+Isi ZIP ini adalah patch HTML atas V12, bukan APK yang sudah dikompilasi.
+
+Perubahan:
+1. Kalender Hijriah menggunakan Intl en-u-ca-islamic-umalqura (Umm al-Qura Arab Saudi) secara eksplisit. Fallback generik Islamic dihapus agar tidak berganti metode diam-diam.
+2. Label sumber kalender ditampilkan. Catatan: Umm al-Qura adalah kalender hisab resmi Saudi, bukan penetapan rukyat Indonesia.
+3. Simpan lokasi langsung merender ulang jadwal salat, kalender, serta memeriksa ulang pengingat dan mengirim event qh:locationChanged.
+4. Tampilan pengingat dalam aplikasi dibuat sebagai pill gelap bergaya Dynamic Island/HyperOS. Ini hanya tampilan saat WebView aktif.
+5. Tombol BAGIKAN APK ditambahkan. Tombol memanggil Android.shareApk() pada Android native.
+
+PENTING - KOMPONEN ANDROID YANG MASIH WAJIB DIBANGUN
+ZIP V12 yang diberikan hanya berisi index.html, data Quran, dan font; tidak ada proyek Gradle/AndroidManifest/APK. Karena itu APK share sesungguhnya dan notifikasi saat aplikasi ditutup tidak dapat diaktifkan dari HTML saja.
+
+Di Activity Android, daftarkan JavaScript bridge bernama Android dengan method:
+- shareApk(): gunakan FileProvider + Intent.ACTION_SEND, MIME application/vnd.android.package-archive, EXTRA_STREAM Uri APK V13 yang terpasang/tersedia, dan FLAG_GRANT_READ_URI_PERMISSION.
+- showPrayerNotification(String name, String time, boolean arrived): buat NotificationChannel, NotificationCompat notification dengan PRIORITY_HIGH, sound/vibration sesuai preferensi.
+
+Manifest perlu permission POST_NOTIFICATIONS (Android 13+) dan provider androidx.core.content.FileProvider dengan paths XML. Jadwal pengingat ketika proses aplikasi mati perlu AlarmManager exact/inexact + receiver/WorkManager; JavaScript setInterval tidak bisa menjamin alarm saat app ditutup.
+
+Catatan tampilan: iOS Dynamic Island dan POCO/HyperOS system notification appearance ditentukan OS. Aplikasi hanya dapat mengirim notifikasi Android standar yang kemudian dirender OS; tidak dapat memaksa sistem menampilkan Dynamic Island iPhone.
+
+Jadwal salat V12 tetap memakai perhitungan astronomi offline yang sudah ada (Subuh -20°, Isya -18°, Asar standar, Dzuhur +2 menit). Ini bukan jadwal resmi Kemenag.
